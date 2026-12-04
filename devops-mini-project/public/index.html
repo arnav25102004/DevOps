@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arnav's StudyTrack</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:linear-gradient(135deg,#1e1b4b,#4338ca 60%,#0ea5e9);min-height:100vh;display:flex;flex-direction:column;align-items:center;color:#1f2937}
+header.hero{text-align:center;color:#fff;margin-top:6vh;padding:0 16px}header.hero h1{color:#fff;font-size:clamp(28px,5vw,44px);letter-spacing:-.5px}header.hero p{color:#c7d2fe;margin:0;font-size:16px}
+.card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:14px;width:min(560px,92vw);margin-top:18px;padding:16px 20px;backdrop-filter:blur(6px)}.card h2{margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:1px;color:#c7d2fe}.card p{margin:3px 0;font-size:14px}.pod{display:inline-block;background:#0f172a;color:#34d399;border-radius:6px;padding:2px 8px;font-family:Consolas,monospace;font-size:13px}
+main{background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.3);width:min(560px,92vw);margin-top:18px;padding:28px}
+h1{margin:0 0 4px;color:#312e81}p.sub{margin:0 0 20px;color:#6b7280}
+form{display:flex;gap:8px}input{flex:1;padding:12px;border:2px solid #e5e7eb;border-radius:10px;font-size:16px}
+button{background:#4338ca;color:#fff;border:0;border-radius:10px;padding:0 18px;font-size:16px;cursor:pointer}button:hover{background:#3730a3}
+ul{list-style:none;padding:0;margin:20px 0 0}li{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #f1f5f9}
+li.done span{text-decoration:line-through;color:#9ca3af}li span{flex:1}li button{padding:6px 12px;font-size:13px;background:#10b981}
+.stats{margin-top:14px;font-size:14px;color:#6b7280}
+footer{margin:auto 0 18px;padding-top:24px;color:#e0e7ff;font-size:14px}
+</style></head><body>
+<header class="hero"><h1>Arnav's StudyTrack</h1><p>DevOps Mini Project &middot; CI/CD &middot; Kubernetes &middot; Monitoring</p></header>
+<section class="card"><h2>About this project</h2><p>Built by <b>Arnav</b>, MCA, Roll No. <b>2547115</b></p>
+<p>Served by pod: <span class="pod" id="pod">...</span> &middot; version <span class="pod" id="ver">...</span></p>
+<p style="font-size:12px;color:#c7d2fe">Refresh the page: the pod name changes as Kubernetes load-balances across replicas.</p></section>
+<main><p class="sub">Plan it. Study it. Tick it off.</p>
+<form id="f"><input id="t" placeholder="e.g. Revise Kubernetes Deployments" autocomplete="off"><button>Add</button></form>
+<ul id="l"></ul><div class="stats" id="s"></div></main>
+<footer>Built by Arnav &middot; Roll No. 2547115 &middot; DevOps Mini Project</footer>
+<script>
+const l=document.getElementById('l'),s=document.getElementById('s');
+async function load(){const r=await fetch('/api/tasks');const a=await r.json();l.innerHTML='';
+a.forEach(t=>{const li=document.createElement('li');if(t.done)li.className='done';
+const sp=document.createElement('span');sp.textContent=t.title;li.appendChild(sp);
+if(!t.done){const b=document.createElement('button');b.textContent='Done';b.onclick=async()=>{await fetch('/api/tasks/'+t.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({done:true})});load()};li.appendChild(b)}
+l.appendChild(li)});
+s.textContent=a.filter(t=>!t.done).length+' open / '+a.length+' total'}
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();const i=document.getElementById('t');if(!i.value.trim())return;
+await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:i.value})});i.value='';load()};
+load();
+fetch('/api/info').then(r=>r.json()).then(i=>{document.getElementById('pod').textContent=i.pod;document.getElementById('ver').textContent='v'+i.version}).catch(()=>{});
+</script></body></html>

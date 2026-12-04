@@ -1,0 +1,10 @@
+node_modules
+npm-debug.log
+.git
+.github
+k8s
+monitoring
+test
+*.md
+Dockerfile
+.dockerignore

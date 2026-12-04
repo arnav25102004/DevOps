@@ -1,0 +1,11 @@
+pipeline {
+  agent any
+  environment { IMAGE = "ghcr.io/arnav25102004/studytrack" }
+  stages {
+    stage('Test')  { steps { sh 'npm install && npm test' } }
+    stage('Build') { steps { sh 'docker build -t $IMAGE:$GIT_COMMIT -t $IMAGE:latest .' } }
+    stage('Push')  { steps { withCredentials([usernamePassword(credentialsId: 'ghcr', usernameVariable: 'U', passwordVariable: 'P')]) {
+      sh 'echo $P | docker login ghcr.io -u $U --password-stdin && docker push $IMAGE:$GIT_COMMIT && docker push $IMAGE:latest' } } }
+    stage('Deploy') { steps { sh 'kubectl apply -f k8s/ && kubectl -n arnav-devops set image deploy/studytrack studytrack=$IMAGE:$GIT_COMMIT && kubectl -n arnav-devops rollout status deploy/studytrack' } }
+  }
+}

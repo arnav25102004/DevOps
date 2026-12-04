@@ -1,0 +1,11 @@
+{
+  "name": "arnav-studytrack",
+  "author": "Arnav (Roll No. 2547115)",
+  "version": "1.1.0",
+  "description": "Arnav's StudyTrack - DevOps mini project",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js", "test": "node --test test/health.test.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "express": "^4.19.2", "prom-client": "^15.1.3" },
+  "devDependencies": {}
+}

@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: studytrack
+  namespace: arnav-devops
+  labels:
+    app: studytrack
+    owner: arnav
+    roll-no: "2547115"
+    project: studytrack
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: studytrack
+  template:
+    metadata:
+      labels:
+        app: studytrack
+        owner: arnav
+        roll-no: "2547115"
+        project: studytrack
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3000"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: studytrack
+          image: studytrack:1.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: studytrack-config
+          livenessProbe:
+            httpGet: { path: /health, port: 3000 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /health, port: 3000 }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+            limits: { cpu: 300m, memory: 192Mi }
